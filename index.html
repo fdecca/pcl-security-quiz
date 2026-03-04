@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Secure Is Your Business? — PCL Solutions</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pcl-red: #c41230;
+  --pcl-dark: #1a1a1a;
+  --pcl-deep-red: #2d1015;
+  --pcl-light: #f5f5f5;
+  --pcl-gray: #888;
+  --pcl-white: #ffffff;
+  --transition-speed: 0.4s;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: linear-gradient(135deg, var(--pcl-dark) 0%, var(--pcl-deep-red) 50%, var(--pcl-dark) 100%);
+  color: var(--pcl-white);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Screen management */
+.screen { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.4s ease; }
+.screen.active { display: flex; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Logo */
+.logo { height: 56px; margin-bottom: 32px; object-fit: contain; align-self: center; }
+
+/* Progress bar */
+.progress-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  margin-bottom: 32px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pcl-red), #e8475f);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+/* Intro screen */
+.intro-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.intro-content h1 { font-size: 2rem; font-weight: 700; margin-bottom: 16px; line-height: 1.2; }
+.intro-content p { font-size: 1.1rem; color: rgba(255,255,255,0.75); margin-bottom: 32px; max-width: 480px; }
+
+.stat-callout {
+  background: rgba(196, 18, 48, 0.15);
+  border: 1px solid rgba(196, 18, 48, 0.4);
+  border-radius: 12px;
+  padding: 20px 28px;
+  margin-bottom: 40px;
+  text-align: center;
+}
+.stat-callout .stat-number { font-size: 2.4rem; font-weight: 700; color: var(--pcl-red); }
+.stat-callout .stat-text { font-size: 0.95rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 40px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+.btn-primary {
+  background: var(--pcl-red);
+  color: white;
+}
+.btn-primary:hover { background: #d91638; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(196,18,48,0.4); }
+.btn-secondary {
+  background: rgba(255,255,255,0.08);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+/* Question screen */
+.question-header {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--pcl-gray);
+  margin-bottom: 12px;
+}
+.question-text {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 28px;
+  line-height: 1.4;
+}
+
+.options { display: flex; flex-direction: column; gap: 12px; }
+.option-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  font-size: 0.95rem;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 10px;
+  color: var(--pcl-white);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  line-height: 1.5;
+}
+.option-btn:hover {
+  background: rgba(196, 18, 48, 0.15);
+  border-color: rgba(196, 18, 48, 0.5);
+  transform: translateX(4px);
+}
+.option-btn.selected {
+  background: rgba(196, 18, 48, 0.25);
+  border-color: var(--pcl-red);
+}
+
+/* Preview screen */
+.preview-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.preview-level { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; color: var(--pcl-gray); margin-bottom: 8px; }
+.preview-title { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+.preview-score { font-size: 3.5rem; font-weight: 700; color: var(--pcl-red); margin-bottom: 16px; }
+.preview-desc { font-size: 1rem; color: rgba(255,255,255,0.7); max-width: 420px; margin-bottom: 40px; }
+.preview-unlock { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
+
+/* Email gate */
+.email-gate { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.email-gate h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+.email-gate .subtitle { color: rgba(255,255,255,0.6); margin-bottom: 28px; font-size: 0.95rem; }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
+.form-group input[type="text"],
+.form-group input[type="email"] {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: 1rem;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  color: white;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+.form-group input:focus { outline: none; border-color: var(--pcl-red); }
+.form-group input::placeholder { color: rgba(255,255,255,0.3); }
+
+.consent-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 20px 0 24px;
+}
+.consent-group input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--pcl-red);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.consent-group label { font-size: 0.85rem; color: rgba(255,255,255,0.6); cursor: pointer; }
+
+.form-error { color: #e8475f; font-size: 0.85rem; margin-bottom: 12px; display: none; }
+
+/* Results screen */
+.results-header { text-align: center; margin-bottom: 36px; }
+.results-header h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+.results-header .results-level { color: var(--pcl-red); font-size: 1.1rem; font-weight: 600; }
+.results-score-display { font-size: 3rem; font-weight: 700; color: var(--pcl-red); margin: 8px 0; }
+.results-desc { color: rgba(255,255,255,0.65); font-size: 0.95rem; max-width: 480px; margin: 0 auto 12px; }
+
+.overall-bar-container {
+  width: 100%;
+  height: 10px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 5px;
+  margin: 16px 0 36px;
+  overflow: hidden;
+}
+.overall-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--pcl-red), #e8475f);
+  width: 0%;
+  transition: width 1.2s ease;
+}
+
+/* Dimension cards */
+.dimension-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.dimension-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.dimension-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(196, 18, 48, 0.15);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.dimension-icon svg { width: 22px; height: 22px; stroke: var(--pcl-red); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dimension-name { font-size: 1.05rem; font-weight: 600; }
+.dimension-score-text { margin-left: auto; font-size: 1.1rem; font-weight: 700; color: var(--pcl-red); }
+
+.dimension-bar-container {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.dimension-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--pcl-red), #e8475f);
+  width: 0%;
+  transition: width 1.2s ease 0.3s;
+}
+
+.dimension-insight { font-size: 0.88rem; color: rgba(255,255,255,0.55); margin-bottom: 8px; line-height: 1.5; }
+.dimension-insight strong { color: rgba(255,255,255,0.85); }
+.dimension-recommendation { font-size: 0.9rem; color: rgba(255,255,255,0.75); line-height: 1.5; }
+
+/* Bonus insights section */
+.bonus-section {
+  margin-top: 28px;
+  margin-bottom: 8px;
+}
+.bonus-section h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  text-align: center;
+  color: rgba(255,255,255,0.9);
+}
+.bonus-card {
+  background: rgba(196, 18, 48, 0.08);
+  border: 1px solid rgba(196, 18, 48, 0.2);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.bonus-icon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(196, 18, 48, 0.15);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.bonus-icon svg { width: 22px; height: 22px; stroke: var(--pcl-red); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bonus-content { flex: 1; }
+.bonus-title { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.bonus-text { font-size: 0.88rem; color: rgba(255,255,255,0.6); line-height: 1.5; }
+.bonus-text strong { color: rgba(255,255,255,0.85); }
+
+/* CTA section */
+.cta-section {
+  text-align: center;
+  margin-top: 36px;
+  padding: 32px 24px;
+  background: rgba(196, 18, 48, 0.1);
+  border: 1px solid rgba(196, 18, 48, 0.3);
+  border-radius: 14px;
+}
+.cta-section h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: 8px; }
+.cta-section p { color: rgba(255,255,255,0.6); margin-bottom: 24px; font-size: 0.95rem; }
+.cta-contact { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.cta-contact a { color: var(--pcl-white); text-decoration: none; font-size: 0.95rem; }
+.cta-contact a:hover { text-decoration: underline; }
+
+/* Footer */
+.footer { text-align: center; padding: 24px 0; font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-top: auto; }
+
+/* Responsive */
+@media (max-width: 480px) {
+  .container { padding: 16px 14px; }
+  .intro-content h1 { font-size: 1.6rem; }
+  .question-text { font-size: 1.1rem; }
+  .stat-callout .stat-number { font-size: 2rem; }
+  .preview-score { font-size: 2.8rem; }
+  .results-score-display { font-size: 2.4rem; }
+  .btn { padding: 14px 28px; font-size: 1rem; }
+  .bonus-card { flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- SCREEN: Intro -->
+  <div id="screen-intro" class="screen active">
+    <div class="intro-content">
+      <img src="pcl_solutions_dark_bg.png" alt="PCL Solutions" class="logo" id="logo-img">
+      <h1>How Secure Is Your Business?</h1>
+      <p>Take this 2-minute assessment to uncover gaps in your security and data protection — and learn how to close them.</p>
+      <div class="stat-callout">
+        <div class="stat-number">90%</div>
+        <div class="stat-text">of security breaches are caused by human error</div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">Start Assessment</button>
+    </div>
+    <div class="footer">&copy; 2026 PCL Solutions. All rights reserved.</div>
+  </div>
+
+  <!-- SCREEN: Question -->
+  <div id="screen-question" class="screen">
+    <img src="pcl_solutions_dark_bg.png" alt="PCL Solutions" class="logo" id="logo-q">
+    <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="question-header" id="question-header"></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+  </div>
+
+  <!-- SCREEN: Preview -->
+  <div id="screen-preview" class="screen">
+    <div class="preview-content">
+      <img src="pcl_solutions_dark_bg.png" alt="PCL Solutions" class="logo">
+      <div class="preview-level">Your Security Level</div>
+      <div class="preview-title" id="preview-level-name"></div>
+      <div class="preview-score" id="preview-score"></div>
+      <div class="preview-desc" id="preview-desc"></div>
+      <div class="preview-unlock">Enter your details to unlock your full breakdown</div>
+      <button class="btn btn-primary" onclick="showScreen('screen-email')">See My Full Results</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: Email Gate -->
+  <div id="screen-email" class="screen">
+    <div class="email-gate">
+      <img src="pcl_solutions_dark_bg.png" alt="PCL Solutions" class="logo">
+      <h2>Unlock Your Full Report</h2>
+      <p class="subtitle">See your per-category breakdown and personalized recommendations.</p>
+      <form id="email-form" onsubmit="return submitEmail(event)">
+        <div class="form-group">
+          <label for="user-name">Name</label>
+          <input type="text" id="user-name" name="name" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label for="user-email">Email</label>
+          <input type="email" id="user-email" name="email" placeholder="you@company.com" required>
+        </div>
+        <div class="consent-group">
+          <input type="checkbox" id="consent" name="consent" required>
+          <label for="consent">I agree to receive my results and occasional security tips from PCL Solutions. You can unsubscribe at any time.</label>
+        </div>
+        <div class="form-error" id="form-error">Please fill in all fields and check the consent box.</div>
+        <button type="submit" class="btn btn-primary" style="width:100%;" id="submit-btn">Get My Results</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SCREEN: Results -->
+  <div id="screen-results" class="screen">
+    <img src="pcl_solutions_dark_bg.png" alt="PCL Solutions" class="logo">
+    <div class="results-header">
+      <h2>Your Security Assessment</h2>
+      <div class="results-level" id="results-level-name"></div>
+      <div class="results-score-display" id="results-score"></div>
+      <div class="results-desc" id="results-desc"></div>
+    </div>
+    <div class="overall-bar-container"><div class="overall-bar-fill" id="overall-bar"></div></div>
+    <div id="dimensions-container"></div>
+    <div id="bonus-container"></div>
+    <div class="cta-section">
+      <h3>Ready to Close the Gaps?</h3>
+      <p>Our team can walk you through exactly where you're exposed — and how to fix it.</p>
+      <div class="cta-contact">
+        <a href="tel:+18559994725" class="btn btn-primary">Call Us: (855) 999-4725</a>
+        <a href="mailto:info@pclsolutions.com">info@pclsolutions.com</a>
+      </div>
+    </div>
+    <div class="footer">&copy; 2026 PCL Solutions. All rights reserved.</div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// PCL Security Assessment Quiz — Engine v2
+// 5 Dimensions, 10 Scored Questions
+// ============================================
+
+// --- Quiz Data ---
+const DIMENSIONS = [
+  { id: 'detection', name: 'Managed Detection & Response', icon: 'radar' },
+  { id: 'endpoint', name: 'Endpoint Protection', icon: 'shield' },
+  { id: 'recovery', name: 'Backup & Recovery', icon: 'refresh' },
+  { id: 'email', name: 'Email & Phishing Defense', icon: 'mail' },
+  { id: 'awareness', name: 'Employee Security Awareness', icon: 'users' }
+];
+
+const QUESTIONS = [
+  // --- Dimension 1: Managed Detection & Response (MDR/SOC) ---
+  {
+    dimension: 'detection',
+    text: 'Does your business have centralized monitoring that covers your cloud apps, network devices, and endpoints — not just individual alerts?',
+    options: [
+      "No, we don't have centralized monitoring",
+      "We get some alerts from individual tools but nothing unified",
+      "We have basic monitoring across some systems",
+      "We have a managed detection platform that ingests logs from endpoints, cloud apps, firewalls, and network devices"
+    ]
+  },
+  {
+    dimension: 'detection',
+    text: 'If a security threat was detected across your network at 2 AM, what would happen?',
+    options: [
+      "Nothing until someone noticed the next day",
+      "We'd get an alert but nobody would act until business hours",
+      "Our IT team would be notified but response depends on availability",
+      "A dedicated security operations team would investigate and remediate it immediately based on severity"
+    ]
+  },
+  // --- Dimension 2: Endpoint Protection (AV/EDR) ---
+  {
+    dimension: 'endpoint',
+    text: 'What level of protection do your company\'s computers and servers have against malware and viruses?',
+    options: [
+      "Basic or no antivirus",
+      "Standard antivirus software",
+      "Business-grade antivirus with centralized management",
+      "Advanced endpoint protection with real-time threat prevention"
+    ]
+  },
+  {
+    dimension: 'endpoint',
+    text: 'If ransomware started encrypting files on one of your computers right now, would anything stop it automatically?',
+    options: [
+      "I don't think so",
+      "Our antivirus might catch it, but I'm not sure",
+      "We have some protection but it's not specifically designed for ransomware",
+      "Yes — we have endpoint detection that recognizes suspicious behavior like bulk file changes and stops it immediately"
+    ]
+  },
+  // --- Dimension 3: Backup & Recovery (merged SaaS + Identity + DR) ---
+  {
+    dimension: 'recovery',
+    text: 'If an attack wiped out your cloud data (email, files, Teams) and identity systems (user accounts, permissions), could you recover everything?',
+    options: [
+      "I'm not sure we back up cloud or identity data",
+      "We back up some things but not everything — gaps exist",
+      "We have backups but haven't tested a full recovery",
+      "We have comprehensive automated backups covering cloud data and identity systems with tested recovery"
+    ]
+  },
+  {
+    dimension: 'recovery',
+    text: 'If your main server went down today, how quickly could your business be back up and running?',
+    options: [
+      "It could take days or longer — we'd need to rebuild from scratch",
+      "We have backups but restoring would take significant time",
+      "We could restore within hours from our most recent backup",
+      "We have a disaster recovery environment that can be activated quickly to minimize downtime"
+    ]
+  },
+  // --- Dimension 4: Email & Phishing Defense ---
+  {
+    dimension: 'email',
+    text: 'Beyond basic spam filtering, what email security does your business have?',
+    options: [
+      "Just the built-in spam filter",
+      "A third-party spam filter",
+      "Advanced filtering with some phishing protection",
+      "AI-powered email security that detects impersonation, QR code attacks, and account takeovers"
+    ]
+  },
+  {
+    dimension: 'email',
+    text: "Do you know if any of your employees' credentials have been exposed on the dark web?",
+    options: [
+      "We've never checked",
+      "We checked once",
+      "We check occasionally",
+      "We have continuous dark web monitoring"
+    ]
+  },
+  // --- Dimension 5: Employee Security Awareness ---
+  {
+    dimension: 'awareness',
+    text: 'How often do your employees receive security awareness training?',
+    options: [
+      "Never / not sure",
+      "Once during onboarding",
+      "Annually",
+      "Ongoing with regular phishing simulations"
+    ]
+  },
+  {
+    dimension: 'awareness',
+    text: 'If an employee received a convincing phishing email right now, how confident are you they\'d recognize it?',
+    options: [
+      "Not confident at all",
+      "Some would catch it, most wouldn't",
+      "Most would be cautious but might still click",
+      "Very confident — we test them regularly and they know what to look for"
+    ]
+  },
+  // --- Segmentation (not scored) ---
+  {
+    dimension: null,
+    text: 'How many employees does your company have?',
+    options: ["1–10", "11–50", "51–200", "200+"]
+  }
+];
+
+const SCORED_QUESTION_COUNT = 10;
+
+const LEVELS = [
+  { min: 0,  max: 29, name: 'Critical Risk',   desc: 'Major gaps in your security. Your business is highly exposed to threats.' },
+  { min: 30, max: 54, name: 'Vulnerable',       desc: 'Some protections in place, but significant blind spots remain.' },
+  { min: 55, max: 79, name: 'Well Protected',   desc: 'Good foundation — a few areas to strengthen for complete coverage.' },
+  { min: 80, max: 100, name: 'Fully Secured',   desc: 'Comprehensive protection. Stay vigilant and keep your defenses current.' }
+];
+
+const DIMENSION_DATA = {
+  detection: {
+    insight: "<strong>Without 24/7 managed detection, threats can go unnoticed for days.</strong> A dedicated security operations team ingests logs from your endpoints, cloud apps, firewalls, and network devices — and can take immediate action based on severity.",
+    recommendation: "PCL provides managed detection and response backed by a 24/7 security operations center — monitoring your entire environment and remediating threats before they escalate.",
+    stat: "Average breach goes undetected for 204 days without managed detection"
+  },
+  endpoint: {
+    insight: "<strong>Standard antivirus isn't enough.</strong> Modern ransomware bypasses traditional defenses by disguising itself as unusual application behavior — like bulk file extension changes or unexpected encryption.",
+    recommendation: "PCL deploys advanced endpoint detection that recognizes and stops suspicious behavior in real time — catching ransomware and lateral attacks that basic antivirus misses.",
+    stat: "Ransomware attacks increased 105% in 2024"
+  },
+  recovery: {
+    insight: "<strong>600 million+ identity attacks target Microsoft systems every day.</strong> Without comprehensive backups of your cloud data and identity systems, one attack could mean days of downtime — or permanent data loss.",
+    recommendation: "PCL delivers automated backup covering your cloud data, email, and identity systems with image-based snapshots and disaster recovery environments — so you can restore operations in minutes, not weeks.",
+    stat: "600M+ identity attacks target business systems daily"
+  },
+  email: {
+    insight: "<strong>Phishing is the #1 cause of data breaches</strong>, and 60% of dark web information can harm businesses. Basic spam filters miss today's advanced attacks like impersonation and QR code exploits.",
+    recommendation: "PCL provides AI-powered email security that catches impersonation, hidden threats, and account takeovers — plus continuous dark web monitoring to detect exposed credentials before they're used against you.",
+    stat: "Phishing is the #1 cause of data breaches"
+  },
+  awareness: {
+    insight: "<strong>90% of breaches are caused by human error</strong>, but proper training reduces risk by up to 70%. Phishing simulations integrated into everyday workflows keep your team sharp without disrupting productivity.",
+    recommendation: "PCL runs ongoing security awareness training with realistic phishing simulations and employee performance dashboards — turning your team from a vulnerability into your first line of defense.",
+    stat: "Training reduces security risk by up to 70%"
+  }
+};
+
+const ICONS = {
+  radar: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 12l4.9-4.9"/><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6"/></svg>',
+  shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>',
+  mail: '<svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  dollarSign: '<svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  clipboard: '<svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg>'
+};
+
+// --- State ---
+let currentQuestion = 0;
+let answers = [];
+let companySize = '';
+
+// --- Navigation ---
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const screen = document.getElementById(id);
+  screen.classList.remove('active');
+  void screen.offsetWidth;
+  screen.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQuestion = 0;
+  answers = [];
+  companySize = '';
+  renderQuestion();
+  showScreen('screen-question');
+}
+
+// --- Question Rendering ---
+function renderQuestion() {
+  const total = QUESTIONS.length;
+  const q = QUESTIONS[currentQuestion];
+  const isScored = q.dimension !== null;
+  const scoredIndex = QUESTIONS.filter((qq, i) => i < currentQuestion && qq.dimension !== null).length;
+
+  const progress = ((currentQuestion) / total) * 100;
+  document.getElementById('progress-bar').style.width = progress + '%';
+
+  if (isScored) {
+    const dim = DIMENSIONS.find(d => d.id === q.dimension);
+    document.getElementById('question-header').textContent = `Question ${scoredIndex + 1} of ${SCORED_QUESTION_COUNT} — ${dim.name}`;
+  } else {
+    document.getElementById('question-header').textContent = 'One last question';
+  }
+
+  document.getElementById('question-text').textContent = q.text;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectAnswer(index) {
+  const q = QUESTIONS[currentQuestion];
+
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.classList.remove('selected'));
+  btns[index].classList.add('selected');
+
+  if (q.dimension !== null) {
+    answers.push({ dimension: q.dimension, value: index + 1 });
+  } else {
+    companySize = q.options[index];
+  }
+
+  setTimeout(() => {
+    currentQuestion++;
+    if (currentQuestion < QUESTIONS.length) {
+      renderQuestion();
+      const screen = document.getElementById('screen-question');
+      screen.classList.remove('active');
+      void screen.offsetWidth;
+      screen.classList.add('active');
+    } else {
+      showPreview();
+    }
+  }, 300);
+}
+
+// --- Scoring ---
+// 10 scored questions: raw min=10, max=40 → normalized 0-100
+function calcOverallScore() {
+  const raw = answers.reduce((sum, a) => sum + a.value, 0);
+  return Math.round(((raw - SCORED_QUESTION_COUNT) / (SCORED_QUESTION_COUNT * 3)) * 100);
+}
+
+// Per-dimension: 2 questions, raw min=2, max=8 → normalized 0-100
+function calcDimensionScore(dimId) {
+  const dimAnswers = answers.filter(a => a.dimension === dimId);
+  const raw = dimAnswers.reduce((sum, a) => sum + a.value, 0);
+  return Math.round(((raw - 2) / 6) * 100);
+}
+
+function getLevel(score) {
+  return LEVELS.find(l => score >= l.min && score <= l.max) || LEVELS[0];
+}
+
+// --- Preview ---
+function showPreview() {
+  const score = calcOverallScore();
+  const level = getLevel(score);
+
+  document.getElementById('preview-level-name').textContent = level.name;
+  document.getElementById('preview-score').textContent = score + '%';
+  document.getElementById('preview-desc').textContent = level.desc;
+  showScreen('screen-preview');
+}
+
+// --- Email Gate ---
+function submitEmail(e) {
+  e.preventDefault();
+  const name = document.getElementById('user-name').value.trim();
+  const email = document.getElementById('user-email').value.trim();
+  const consent = document.getElementById('consent').checked;
+
+  if (!name || !email || !consent) {
+    document.getElementById('form-error').style.display = 'block';
+    return false;
+  }
+  document.getElementById('form-error').style.display = 'none';
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Submitting...';
+  btn.disabled = true;
+
+  // Submit to Google Sheets via Apps Script Web App
+  // Replace YOUR_SCRIPT_URL with your deployed Google Apps Script URL
+  const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzc1oswhYFHjGxSpVRvaLKCfXFyuxFa4ANlkMQIhKjHc6hIOvCoDoCaz8d2AkOyPN-5gw/exec';
+
+  const score = calcOverallScore();
+  const formData = {
+    timestamp: new Date().toLocaleString(),
+    name: name,
+    email: email,
+    overallScore: score,
+    level: getLevel(score).name,
+    companySize: companySize,
+    detection: calcDimensionScore('detection'),
+    endpoint: calcDimensionScore('endpoint'),
+    recovery: calcDimensionScore('recovery'),
+    emailDefense: calcDimensionScore('email'),
+    awareness: calcDimensionScore('awareness')
+  };
+
+  fetch(GOOGLE_SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(formData)
+  })
+  .then(() => {
+    showResults();
+  })
+  .catch(() => {
+    showResults();
+  });
+
+  return false;
+}
+
+// --- Results ---
+function showResults() {
+  const score = calcOverallScore();
+  const level = getLevel(score);
+
+  document.getElementById('results-level-name').textContent = level.name;
+  document.getElementById('results-score').textContent = score + '%';
+  document.getElementById('results-desc').textContent = level.desc;
+
+  showScreen('screen-results');
+
+  setTimeout(() => {
+    document.getElementById('overall-bar').style.width = score + '%';
+  }, 100);
+
+  // Build dimension cards
+  const container = document.getElementById('dimensions-container');
+  container.innerHTML = '';
+
+  DIMENSIONS.forEach((dim, i) => {
+    const dimScore = calcDimensionScore(dim.id);
+    const data = DIMENSION_DATA[dim.id];
+
+    const card = document.createElement('div');
+    card.className = 'dimension-card';
+    card.innerHTML = `
+      <div class="dimension-header">
+        <div class="dimension-icon">${ICONS[dim.icon]}</div>
+        <div class="dimension-name">${dim.name}</div>
+        <div class="dimension-score-text">${dimScore}%</div>
+      </div>
+      <div class="dimension-bar-container">
+        <div class="dimension-bar-fill" id="dim-bar-${dim.id}"></div>
+      </div>
+      <div class="dimension-insight">${data.insight}</div>
+      <div class="dimension-recommendation">${data.recommendation}</div>
+    `;
+    container.appendChild(card);
+
+    setTimeout(() => {
+      document.getElementById('dim-bar-' + dim.id).style.width = dimScore + '%';
+    }, 200 + (i * 150));
+  });
+
+  // Build bonus insights section
+  buildBonusSection(score);
+}
+
+function buildBonusSection(overallScore) {
+  const bonusContainer = document.getElementById('bonus-container');
+  bonusContainer.innerHTML = '';
+
+  const section = document.createElement('div');
+  section.className = 'bonus-section';
+
+  // Dynamic insurance message based on score
+  let insuranceMsg, complianceMsg;
+  if (overallScore < 30) {
+    insuranceMsg = "Businesses with major security gaps often face the highest insurance premiums — or can't get coverage at all. <strong>Comprehensive security can reduce your premiums by up to 30–50%.</strong>";
+    complianceMsg = "Without the protections assessed above, meeting compliance standards like <strong>HIPAA, SOC 2 Type 2, or PCI-DSS</strong> would be very difficult. PCL can help you build toward compliance readiness.";
+  } else if (overallScore < 55) {
+    insuranceMsg = "You have some protections, but insurance providers look for comprehensive coverage. <strong>Closing your gaps could reduce premiums by up to 30–50%.</strong>";
+    complianceMsg = "Some of your current protections contribute toward compliance standards like <strong>HIPAA, SOC 2 Type 2, and PCI-DSS</strong> — but gaps remain. PCL can help you get fully compliant.";
+  } else if (overallScore < 80) {
+    insuranceMsg = "Your solid security foundation positions you well for favorable insurance rates. <strong>A few more improvements could unlock premium reductions of up to 30–50%.</strong>";
+    complianceMsg = "You're well on your way to meeting compliance standards like <strong>HIPAA, SOC 2 Type 2, and PCI-DSS</strong>. PCL can help close the remaining gaps for full compliance readiness.";
+  } else {
+    insuranceMsg = "Your comprehensive security posture should qualify you for the most favorable insurance rates. <strong>Businesses at this level typically see premium reductions of 30–50%.</strong>";
+    complianceMsg = "Your security stack likely meets many requirements for <strong>HIPAA, SOC 2 Type 2, and PCI-DSS</strong> compliance. PCL can help verify and document your compliance readiness.";
+  }
+
+  section.innerHTML = `
+    <h3>Bonus Insights</h3>
+    <div class="bonus-card">
+      <div class="bonus-icon">${ICONS.dollarSign}</div>
+      <div class="bonus-content">
+        <div class="bonus-title">Insurance Savings Potential</div>
+        <div class="bonus-text">${insuranceMsg}</div>
+      </div>
+    </div>
+    <div class="bonus-card">
+      <div class="bonus-icon">${ICONS.clipboard}</div>
+      <div class="bonus-content">
+        <div class="bonus-title">Compliance Readiness</div>
+        <div class="bonus-text">${complianceMsg}</div>
+      </div>
+    </div>
+  `;
+
+  bonusContainer.appendChild(section);
+}
+
+// --- Logo fallback ---
+(function() {
+  const logos = document.querySelectorAll('.logo');
+  logos.forEach(img => {
+    img.onerror = function() {
+      if (!this.dataset.retried) {
+        this.dataset.retried = '1';
+        this.src = '/Users/fdecarlo/Desktop/PCL/Logos/pcl_solutions_dark_bg.png';
+      } else {
+        this.style.display = 'none';
+        const text = document.createElement('div');
+        text.style.cssText = 'font-size:1.3rem;font-weight:700;margin-bottom:32px;text-align:center;color:#c41230;';
+        text.textContent = 'PCL Solutions';
+        this.parentNode.insertBefore(text, this.nextSibling);
+      }
+    };
+  });
+})();
+</script>
+
+</body>
+</html>
